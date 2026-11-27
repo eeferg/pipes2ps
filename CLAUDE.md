@@ -103,6 +103,10 @@ music, if a newer version misbehaves.
   diagram decorations, plus `tab.abc` experiments.
   `na_maragan_collection/format/` has related `gchords.fmt` and
   `guitar-marks.fmt`.
+- **PostScript still in na_maragan_collection, to pull into pipes2ps later:**
+  `format/gchords.fmt`, `format/guitar-marks.fmt` and `format/jazz.fmt`.
+  `tunes/piobaireachd/piobaireachd.abh` is identical to `piob/piobaireachd.abh`
+  as of 2026-11-27.
 - **Piobaireachd marker placement** still needs PostScript tuning (see
   `piob/README.md`).
 
