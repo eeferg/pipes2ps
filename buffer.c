@@ -161,7 +161,7 @@ static void init_ps(char *str)
 #else
 	strftime(tex_buf, TEX_BUF_SZ, "%b %#d, %Y %H:%M", localtime(&ltime));
 #endif
-	fprintf(fout, "%%%%Creator: abcm2ps-" VERSION "\n"
+	fprintf(fout, "%%%%Creator: " PROGNAME "-" VERSION "\n"
 		"%%%%CreationDate: %s\n", tex_buf);
 	if (!epsf)
 		fprintf(fout, "%%%%Pages: (atend)\n");
@@ -411,7 +411,7 @@ static void format_hf(char *d, char *p)
 			d += sprintf(d, "%s", tex_buf);
 			break;
 		case 'V':
-			d += sprintf(d,"abcm2ps-"  VERSION);
+			d += sprintf(d, PROGNAME "-" VERSION);
 			break;
 		default:
 			continue;

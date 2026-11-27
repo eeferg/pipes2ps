@@ -421,7 +421,7 @@ static void display_version(int full)
 {
 	FILE *log = strcmp(outfn, "-") == 0 ? stderr : stdout;
 
-	fputs("abcm2ps-" VERSION " (" VDATE ")\n", log);
+	fputs(PROGNAME "-" VERSION " (" VDATE "), based on abcm2ps by Jean-Francois Moine\n", log);
 	if (!full)
 		return;
 	fputs("Options:"
@@ -447,7 +447,7 @@ static void usage(void)
 {
 	display_version(0);
 	printf(	"ABC to Postscript/SVG translator.\n"
-		"Usage: abcm2ps [options] file [file_options] ..\n"
+		"Usage: " PROGNAME " [options] file [file_options] ..\n"
 		"where:\n"
 		" file        input ABC file, or '-'\n"
 		" options and file_options:\n"

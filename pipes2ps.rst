@@ -2,9 +2,9 @@
    Process this file with rst2man from python-docutils
    to generate a nroff manual page
 
-=======
-abcm2ps
-=======
+========
+pipes2ps
+========
 
 --------------------------------------------------
 translate ABC music notation to PostScript or SVG
@@ -13,10 +13,17 @@ translate ABC music notation to PostScript or SVG
 SYNOPSIS
 ========
 
-  ``abcm2ps`` [global_options] ABC_file [file_options] ...
+  ``pipes2ps`` [global_options] ABC_file [file_options] ...
 
 DESCRIPTION
 ===========
+
+``pipes2ps`` is an edition of Jean-Francois Moine's ``abcm2ps``,
+tuned for Great Highland Bagpipe and other traditional music
+(Scottish, Irish, Manx). Everything below describes ``abcm2ps``;
+``pipes2ps`` accepts the same options, files and ``%%abcm2ps``
+pseudo-comments. Format files are looked for in
+``/usr/local/share/pipes2ps`` by default.
 
 ``abcm2ps`` translates tunes written in
 the ABC music notation format to customary sheet music scores in

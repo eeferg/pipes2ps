@@ -1,126 +1,113 @@
-# abcm2ps — Ed's bagpipe edition
+# CLAUDE.md — pipes2ps
 
 ## What this is
 
-**abcm2ps** converts ABC music notation (a text-based format for folk/traditional tunes) into
-PostScript or SVG sheet music files. This edition is maintained for typesetting bagpipe sheet music.
+**pipes2ps** is Ed's maintained edition of Jean-François Moine's **abcm2ps**. It
+converts ABC notation to PostScript/SVG sheet music. The focus is Great Highland
+Bagpipe, plus the Scottish, Irish and Manx tunes played alongside it. Planned:
+basic chord notation for accompanying instruments.
 
-The original author is **Jean-François Moine** (http://moinejf.free.fr), who is the sole
-contributor throughout the entire git history. Full credit for the program belongs to him.
+It is one part of a suite:
 
----
+- **pipes2ps:** ABC → score.
+- **bww-abc** (`~/projects/eeferg/bww-abc`): BWW ↔ ABC conversion.
+- **A LaTeX tune-book framework (later):** `~/projects/eeferg/abc-piob` holds
+  its seed (`.tex` templates, the `makepdf`/`abc2eps`/`cleantex` scripts), and
+  `na_maragan_collection` is the working example.
+
+Moine is the author of the program; credit belongs to him.
+
+## Naming rules (renamed from abcm2ps-ghb, 2026-11-27)
+
+- The program, man page, install folders and repo are called **pipes2ps**. The
+  name comes from `PROGNAME` in `config.h.in`; use that macro rather than a
+  string literal.
+- **Keep** the C source file names (`abcm2ps.c`, `abcm2ps.h`, …), so that
+  upstream Fossil changes still merge cleanly.
+- **Keep** every `abcm2ps` keyword that ABC files can contain: the
+  `%%abcm2ps` pseudo-comment (`front.c`) and the `abcm2ps` command-line
+  pseudo-option (`abcm2ps.c`). Tunes written for abcm2ps must behave the same.
+- `make install` installs `pipes2ps` only. `make install-abcm2ps-link` adds
+  `/usr/local/bin/abcm2ps → pipes2ps`, for scripts such as
+  `na_maragan_collection/bin/abc2pdf.py` that call `abcm2ps`.
+
+## Building
+
+See the README (Ubuntu and macOS). Quick start: `./configure && make`, which
+builds `./pipes2ps`. One compiler warning is upstream and expected.
+
+## Checking a change doesn't alter output
+
+Build the previous commit in a scratch worktree. Then typeset the bundled
+`*.abc`, `piob/*.abc` and every tune in
+`~/projects/eeferg/na_maragan_collection/tunes` with both binaries (use
+`-F na_maragan_collection/format/format.fmt`, and run in each tune's folder).
+Compare the PostScript, ignoring the `%%Creator`, `%%CreationDate` and
+`%CommandLine` lines. The rename was checked this way: 331 of 331 files were
+identical. For a deliberate rendering change, expect differences only where
+the change applies, and look at a rendered PDF (`ps2pdf`, then `pdftoppm`).
+
+## Stable reference commit
+
+`cd345d3` ("New release v8.14.3") is the most-tested version for bagpipe
+music, if a newer version misbehaves.
 
 ## Project history
 
 | Date | Event |
-|------|-------|
-| 2024-09-08 | Last commit to the GitHub-hosted repo (`leesavide/abcm2ps`), v8.14.15, commit `4b76515` — repo then archived |
-| 2025-02-02 | Moine resumed development on his own Fossil repository at https://chiselapp.com/user/moinejf/repository/abcm2ps |
-| 2026-01-26 | Latest Fossil snapshot used for comparison: commit `53e682e6675a14f5`, v8.14.18 |
-| 2026-06-19 | This fork created at https://github.com/eeferg/abcm2ps — full git history preserved, Fossil changes merged, Pango fix applied |
+|---|---|
+| 2024-09-08 | Last commit to the GitHub-hosted repo, v8.14.15 (`4b76515`). The repo was then archived. |
+| 2025-02-02 | Moine resumed development on Fossil: https://chiselapp.com/user/moinejf/repository/abcm2ps |
+| 2026-01-26 | Fossil snapshot used for the sync: `53e682e6675a14f5`, v8.14.18 |
+| 2026-06-19 | Ed's edition created, with git history preserved, Fossil changes merged and the Pango fix applied |
+| 2026-11-27 | Renamed abcm2ps-ghb → pipes2ps. Piobaireachd add-ons moved in from abc-piob. |
 
----
+## Changes in this edition
 
-## Stable reference commit
+1. **Sync from Fossil, v8.14.15 → v8.14.18** (`a70427a`).
+   - Temperament fallback; short-accidental check; `bool` → `boolv`.
+   - Removed a flawed tuplet voice-combine block; font-substitution guard.
+   - `configure`: `realpath` for `srcdir`.
+   - `build.ninja`'s release target wasn't updated (it uses Fossil commands).
+2. **Pango FreeType API → HarfBuzz** (`b22d2bf`, `subs.c`).
+   - `pango_fc_font_lock_face` and related calls were replaced with
+     `pango_font_get_hb_font`, `hb_font_get_glyph_name` and
+     `hb_ot_name_get_utf8`.
+   - The build is now clean on Ubuntu 24.04 (Pango 1.52).
+3. **Gracenote notehead aligned with its stem** (`fdd2f8c`, `syms.c` `ghd`).
+   - The PostScript notehead started at x+1.7, while the stem is at
+     `GSTEM_XOFF` (x+2.3).
+   - The SVG version was already right.
+4. **Gracenote notehead 20% smaller** (`849106d`, `syms.c` and `svg.c`).
+   - `ghd` now draws at `0.80 dup scale` from `3.06 1.5`, which replaces the
+     2.45 offset tuning from fix 3.
+5. **`K:clef=none,HP` and `K:HP,clef=none` combine** (`2835923`,
+   `abcparse.c`).
+6. **Upper mordent strokes widened** (`a62b419`, `syms.c`).
+   - The thin strokes vanished in EPS → PDF conversion.
+7. **Renamed to pipes2ps** (2026-11-27).
+   - `PROGNAME`, usage text, version line, `%%Creator` and SVG generator
+     strings.
+   - Format folder `share/pipes2ps`; man page `pipes2ps.rst`.
+   - `make install-abcm2ps-link`.
+   - `piob/` (from abc-piob): the example's `I:abc-include` inside the header
+     became a top-of-file `%%abc-include`; the old form fails with "Unexpected
+     EOF in header definition".
+   - Install now copies `piobaireachd.abh` into the format folder, so tunes
+     anywhere can include it.
 
-**`cd345d3` — "New release v8.14.3"** is the most tested and stable version for bagpipe
-sheet music use. If a newer version causes problems, revert to it:
+## Work in progress
 
-```sh
-git checkout cd345d3
-```
-
-To return to the latest:
-
-```sh
-git checkout main
-```
-
----
-
-## Building
-
-See the README for full dependency and build instructions (Ubuntu and macOS).
-Quick start: `./configure && make` — the binary is `./abcm2ps`.
-
----
-
-## Changes in this fork
-
-### 1 — Sync upstream Fossil changes (v8.14.15 → v8.14.18)
-
-**Commit `a70427a`** — *Sync upstream changes from Fossil v8.14.18 (2026-01-26)*
-
-After the GitHub repo was archived, moinejf continued development on Chiselapp (Fossil).
-A snapshot of his Fossil repo at v8.14.18 was compared against the last GitHub commit
-(v8.14.15). The differences were small and applied here to preserve the full git history.
-
-Files changed and what was fixed:
-
-| File | Change |
-|------|--------|
-| `abcparse.c` | Copyright year; add temperament-equal fallback (`d = 256`) when no denominator given |
-| `draw.c` | Copyright year; fix short-accidental condition check (`(n & 255) == 255`) |
-| `format.c` | Add `#include <stdbool.h>`; rename local variable `bool` → `boolv` to avoid C keyword conflict |
-| `music.c` | Copyright year; remove flawed tuplet voice-combine block |
-| `subs.c` | Copyright year; add upstream `if(0)` guard on font-name substitution loop |
-| `configure` | Bump to v8.14.18 / 2026-01-28; fix `srcdir` to use `realpath` |
-| `README.md` | Remove Travis CI badge; minor text and link updates |
-
-`build.ninja`'s release target was not updated — it migrated to Fossil-specific commands
-that do not apply to this git repository.
-
-### 2 — Fix deprecated Pango FreeType API (subs.c)
-
-**Commit `b22d2bf`** — *fix: replace deprecated Pango FreeType API with HarfBuzz in subs.c*
-
-Pango 1.44 deprecated `pango_fc_font_lock_face` / `pango_fc_font_unlock_face` in favour
-of the HarfBuzz-based `pango_font_get_hb_font`. On Ubuntu 24.04 (Pango 1.52) the old
-calls produce four `-Wdeprecated-declarations` warnings and may stop working in a future
-Pango release.
-
-Changes in `subs.c`, functions `pg_line_output` and `pg_para_output`:
-
-| Old (FreeType) | New (HarfBuzz) |
-|----------------|----------------|
-| `#include <pango/pangofc-font.h>` | `#include <hb-ot.h>` |
-| `PangoFcFont *fc_font = PANGO_FC_FONT(font)` | *(removed)* |
-| `FT_Face face = pango_fc_font_lock_face(fc_font)` | `hb_font_t *hb_font = pango_font_get_hb_font(font)` |
-| `FT_Load_Glyph` + `FT_HAS_GLYPH_NAMES` + `FT_Get_Glyph_Name` | `hb_font_get_glyph_name` |
-| `FT_Get_Postscript_Name` (pointer comparison) | `hb_ot_name_get_utf8` with `strcmp` on a local `char[256]` buffer |
-| `pango_fc_font_unlock_face(fc_font)` | *(removed — HarfBuzz needs no lock/unlock)* |
-
-Result: clean build with zero deprecation warnings on Ubuntu 24.04.
-
-### 3 — Fix bagpipe gracenote notehead alignment (syms.c)
-
-**In progress** — *fix: align grace note notehead with stem in PostScript output*
-
-The gracenote notehead (`ghd` in `syms.c`) was drawn a few pixels to the left of the stem.
-Root cause: the PS definition started the notehead ellipse at `x+1.7` but the stem (`gu`/`gd`
-and flagged variants `sgu`/`sgd`/`sgs`) is always drawn at `x + GSTEM_XOFF` = `x+2.3`
-(`GSTEM_XOFF` defined in `abcm2ps.h`). The SVG version of the same glyph (`svg.c`) correctly
-used `x+2.2`, making the discrepancy PS-only.
-
-**Tuning notes** — the offset in `ghd` (`syms.c:482`, the `RM` argument):
-
-| Value | Result |
-|-------|--------|
-| `1.7` | original — notehead visibly left of stem (~0.6 unit gap) |
-| `2.3` | flush with stem — slightly too far left visually |
-| `2.4` | slightly too left |
-| `2.45` | current — slightly too right, but closest so far |
-
-Current value in `syms.c`: `2.45 1.5 RM`. Sweet spot is likely between 2.4 and 2.45.
-
----
+- **Chords for accompanying instruments:** branch
+  `origin/feature/guitar-chord-formatting` has a `guitarchords.fmt` for chord
+  diagram decorations, plus `tab.abc` experiments.
+  `na_maragan_collection/format/` has related `gchords.fmt` and
+  `guitar-marks.fmt`.
+- **Piobaireachd marker placement** still needs PostScript tuning (see
+  `piob/README.md`).
 
 ## Repository
 
-This edition is maintained at https://github.com/eeferg/abcm2ps.
-
-Moine's original work continues on his Fossil repository:
-https://chiselapp.com/user/moinejf/repository/abcm2ps
-
-The archived GitHub source this was based on:
-https://github.com/lewdlime/abcm2ps (archived 2024)
+- This edition: https://github.com/eeferg/pipes2ps
+- Moine's ongoing work: https://chiselapp.com/user/moinejf/repository/abcm2ps
+- The archived GitHub source: https://github.com/lewdlime/abcm2ps

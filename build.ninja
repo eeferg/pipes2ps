@@ -28,10 +28,10 @@ build subs.o: cc subs.c | config.h abcm2ps.h
 build svg.o: cc svg.c | config.h abcm2ps.h
 build syms.o: cc syms.c | config.h abcm2ps.h
 
-build abcm2ps: ld abcm2ps.o abcparse.o buffer.o deco.o draw.o format.o front.o $
+build pipes2ps: ld abcm2ps.o abcparse.o buffer.o deco.o draw.o format.o front.o $
   glyph.o music.o parse.o subs.o svg.o syms.o
 
-default abcm2ps
+default pipes2ps
 
 # GitHub releases
 rule version

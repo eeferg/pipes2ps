@@ -1,49 +1,41 @@
-<style>
-p{margin-left:.5cm;max-width:21cm}
-li{margin-left:.5cm;max-width:18cm}
-li p{margin-left:0}
-</style>
-# abcm2ps
+# pipes2ps
 
-> This is a maintained edition of Jean-François Moine's abcm2ps, with fixes and
-> fine-tuning for Great Highland Bagpipe score rendering. abcm2ps has always
-> supported bagpipe music, but bugs in that area tend to go unnoticed upstream
-> as bagpipe music is understandably not Moine's primary focus. The original GitHub repository was archived
-> in 2024; Moine's work continues on his [Fossil repository](https://chiselapp.com/user/moinejf/repository/abcm2ps).
-> Full credit for the original program belongs to him.
+**pipes2ps** typesets ABC music notation as PostScript or SVG sheet music,
+tuned for **Great Highland Bagpipe** and the traditional music played alongside
+it: Scottish, Irish and Manx tunes.
 
-### Overview
+It is a maintained edition of Jean-François Moine's
+[abcm2ps](http://moinejf.free.fr/), with bagpipe rendering fixes,
+Piobaireachd Society-style markers, and planned support for basic chord
+notation for accompanying instruments. Full credit for the original program
+belongs to Moine; his work continues on his
+[Fossil repository](https://chiselapp.com/user/moinejf/repository/abcm2ps).
 
-abcm2ps is a C program which converts music tunes from the ABC music notation
-to PostScript or SVG.
+## Part of a suite
 
-Based on [abc2ps](https://github.com/methf/abc2ps),
-the Postscript generator for ABC music notation by Michael Methfessel,
-abcm2ps was first developped to print barock organ scores that have independant
-voices played on one or many keyboards and a pedal-board
-(the 'm' of abcm2ps stands for many or multi staves/voices).
-Since this time, it has evolved so it can render many more music types.
+| Tool | Does |
+|---|---|
+| **pipes2ps** (this repo) | ABC → printable score (PostScript/SVG, then PDF) |
+| [**bww-abc**](https://github.com/eeferg/bww-abc) | Bagpipe Music Writer (`.bww`) ↔ ABC, both directions |
 
-Note that this program is at end of life. Its successor is
-[abc2svg](https://chiselapp.com/user/moinejf/repository/abc2svg).
+A guide to building whole tune books with LaTeX is planned as a third part.
 
-### Features
-
-The features of abcm2ps are based on the
-[ABC draft 2.2 (February 2013)](http://abcnotation.com/wiki/abc:standard:v2.2).
-The differences are listed in the
-[abcm2ps/abc2svg documentation](http://moinejf.free.fr/abcm2ps-doc/features.html).
-
-### Building from source
-
-#### Quick start
+## Build and install
 
 ```sh
 ./configure
-make
+make                 # builds ./pipes2ps
+sudo make install    # /usr/local/bin/pipes2ps, formats in /usr/local/share/pipes2ps
 ```
 
-The binary is produced in the current directory as `./abcm2ps`.
+pipes2ps installs under its own name, so it can sit beside a distribution's
+`abcm2ps`. Scripts that call `abcm2ps` can keep working with a link:
+
+```sh
+sudo make install-abcm2ps-link   # /usr/local/bin/abcm2ps -> pipes2ps (replaces an existing one)
+```
+
+`make uninstall` removes pipes2ps, and the link if it points to pipes2ps.
 
 #### Dependencies — Ubuntu 24.04 LTS
 
@@ -112,27 +104,42 @@ Add that line to your `~/.zshrc` (zsh is the default shell on macOS) to make it 
 **Intel Mac note:** Homebrew installs to `/usr/local`, which is already on the default
 `PATH`, so no extra steps are needed.
 
-### Usage
+## Usage
 
-Basically, the program usage is:
+    pipes2ps [options] file1 [file1_options] file2 [file2_options] ...
 
-    abcm2ps [options] file1 [file1_options] file2 [file2_options] ...
+This writes a PostScript file (default name `Out.ps`); `-E` writes one EPS
+file per tune, and `-g` writes SVG. Run `pipes2ps -h` for the options, or
+`man pipes2ps` once installed.
 
-where file1, file2, .. are the ABC input files.
-This generates a Postscript file (default name: `Out.ps`).
+pipes2ps reads the same ABC and format files as abcm2ps, including
+`%%abcm2ps` pseudo-comments, and gives the same output. For ABC bagpipe
+conventions (`K:HP` / `K:Hp`, gracenote syntax), see bww-abc's
+[ABC notation for bagpipes](https://github.com/eeferg/bww-abc/blob/main/docs/abc_bagpipe.md).
 
-Run `abcm2ps -h` to know the list of the command line options.
+## What's here beyond abcm2ps
 
-### Documentation
+| Path | What |
+|---|---|
+| [`piob/`](piob/) | Piobaireachd Society-style movement markers (`piobaireachd.abh`) and an example setting |
+| [`editors/`](editors/) | Sublime Text key bindings for typing bagpipe embellishments (`{gef}e`, `{GdG}c` …) |
+| [`CLAUDE.md`](CLAUDE.md) | Change log of this edition's fixes, with the reasoning behind each |
 
-- The file abcm2ps.rst describes all command-line options.
+Bagpipe rendering fixes so far:
+- Gracenote noteheads aligned with their stems, and drawn 20% smaller.
+- `K:HP` / `K:Hp` combine with `clef=none`.
+- Upper mordent strokes widened so they survive EPS → PDF conversion.
+- Pango text rendering moved to the HarfBuzz API (builds cleanly on current
+  Ubuntu).
 
-  When `abcm2ps` is installed, this file may be displayed by `man abcm2ps`.
+## Documentation
 
-- The features and format parameters are described in
-    [abcm2ps-doc](http://moinejf.free.fr/abcm2ps-doc/index.html).
+- [`pipes2ps.rst`](pipes2ps.rst): the manual page (all command-line options).
+- Format parameters and features:
+  [abcm2ps-doc](http://moinejf.free.fr/abcm2ps-doc/index.html).
+  It describes abcm2ps, and everything there applies to pipes2ps.
 
-### This edition — Great Highland Bagpipe focus
+## History
 
 This repository began as a fork of the archived GitHub mirror of abcm2ps and has since
 been established as an independent project. The full git history from the original
@@ -150,7 +157,11 @@ were contributed to moinejf directly and incorporated into the original abcm2ps.
 project continues that tradition of refining the program for pipe music, now as a
 standalone maintained edition.
 
-### Links
+The program was renamed from `abcm2ps-ghb` to **pipes2ps** in November 2026, to
+reflect its wider traditional-music scope. The C source keeps its upstream file
+names (`abcm2ps.c` and so on), so that Moine's changes can still be merged.
+
+## Links
 
 Author's page: [http://moinejf.free.fr/](http://moinejf.free.fr/)
 
@@ -159,3 +170,7 @@ To know more about the ABC music notation, have a look at
 
 Guido Gonzato maintains many abcm2ps binaries and more documentation at
     [abcplus](https://abcplus.sourceforge.net/).
+
+## License
+
+LGPL-3.0-or-later, as for abcm2ps (see the source file headers; [COPYING](COPYING) holds the GPL text that the LGPL builds on).

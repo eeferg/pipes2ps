@@ -1,3 +1,7 @@
+pipes2ps note: this is upstream's abcm2ps installation guide. In pipes2ps
+the binary is ./pipes2ps, formats install to $prefix/share/pipes2ps, and
+README.md has the current build steps.
+
 		--- abcm2ps installation ---
 
 Getting the source files
@@ -37,7 +41,7 @@ libdir='${exec_prefix}/lib'
 datarootdir='${prefix}/share'
 docdir='${prefix}/doc'
 mandir='${datarootdir$/man'
-DEFAULT_FDIR="$prefix/share/abcm2ps"
+DEFAULT_FDIR="$prefix/share/pipes2ps"
 
 The script 'configure' first tries to read the file 'custom'
 in which you may set your own values (Bourne shell syntax).
@@ -87,7 +91,7 @@ Testing
 To test the program, run it with one of the .abc files as the command
 line argument:
 
-	abcm2ps sample
+	./pipes2ps sample
 
 The resulting file, 'Out.ps', may be displayed using a PostScript
 previewer such as ghostscript or zathura, or it may be sent directly

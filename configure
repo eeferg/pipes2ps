@@ -71,6 +71,6 @@ echo "Makefile created"
 sed "
 s/@VERSION@/$VERSION/
 s/@VDATE@/$VDATE/
-s+@DEFAULT_FDIR@+${DEFAULT_FDIR-$prefix/share/abcm2ps}+
+s+@DEFAULT_FDIR@+${DEFAULT_FDIR-$prefix/share/pipes2ps}+
 " "$srcdir/config.h.in" > config.h
 echo "config.h created"

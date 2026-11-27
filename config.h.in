@@ -12,5 +12,8 @@
 /* default directory to search for format files */
 #define DEFAULT_FDIR "@DEFAULT_FDIR@"
 
+/* program name; the code base is abcm2ps by Jean-Francois Moine */
+#define PROGNAME "pipes2ps"
+
 #define VERSION "@VERSION@"
 #define VDATE "@VDATE@"

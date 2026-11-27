@@ -9,5 +9,7 @@
 Out*
 abcm2ps
 abcm2ps.1
+pipes2ps
+pipes2ps.1
 config.h
 Makefile
