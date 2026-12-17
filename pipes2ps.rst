@@ -650,16 +650,15 @@ _`Uniform beams`
    beams are just flat. Notes without a beam keep their normal stems.
 
    ``%%uniformbeams 0`` goes back to normal beams (or to flat beams with
-   ``%%flatbeams 1``). So a format file may turn uniform beams on for all
-   the tunes, and a tune may turn them off.
+   ``%%flatbeams 1``).
 
-   The beams may be adjusted by up to four numbers after the ``1``::
+   Two other parameters set the height and the thickness of the beams::
 
-     %%uniformbeams 1 <melody height> <melody thickness>
-                      <grace height> <grace thickness>
+     %%uniformbeammelody <height> [<thickness>]     (default: 2 2)
+     %%uniformbeamgracing <height> [<thickness>]    (default: 3.9 1.2)
 
-   (on a single line). Numbers left out do not change; the defaults are
-   ``2 2 3.9 1.2``.
+   They do nothing until uniform beams are on. So a format file may
+   define the look once, and each tune may just turn it on or off.
 
    A height is the distance from the staff to the outer edge of the
    beam, in staff spaces: below the bottom line for the melody, above the

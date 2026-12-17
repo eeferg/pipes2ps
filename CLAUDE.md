@@ -98,10 +98,11 @@ music, if a newer version misbehaves.
 
 8. **`%%uniformbeams`** (experimental, branch `feature/uniform-beams`;
    `draw.c` `uniform_beam`, `format.c`).
-   - `%%uniformbeams <0|1> [melody height] [thickness] [gracenote height]
-     [thickness]`, default `0 2 2 3.9 1.2`. Off by default; `%%flatbeams`
-     is unchanged. Set it in a `.fmt` file and turn it off per tune with
-     `%%uniformbeams 0`.
+   - `%%uniformbeams 0|1` is only the switch (default 0; `%%flatbeams` is
+     unchanged). `%%uniformbeammelody <height> [<thickness>]` (default
+     `2 2`) and `%%uniformbeamgracing <height> [<thickness>]` (default
+     `3.9 1.2`) set the look. Keep them separate: a `.fmt` file defines the
+     look, and a tune only turns it on or off.
    - Heights are staff spaces from the staff to the beam's outer edge. 3.9
      is the top of a single high A gracenote. Single gracenotes keep their
      normal height, like single melody notes. A beam moves out only to
