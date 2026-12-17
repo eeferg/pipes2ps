@@ -146,22 +146,24 @@ static int uniform_beam(struct SYMBOL *s1,
 	if (s1->flags & ABC_F_GRACE) {
 		if (s1->stem <= 0)
 			return 0;
-		y = staff_tb[s1->staff].topbar + 6 * cfmt.uniformbeamgracing;
+		y = staff_tb[s1->staff].topbar + 6 * cfmt.uniformbeamgracing[0];
 	} else {
 		if (s1->stem >= 0)
 			return 0;
-		y = staff_tb[s1->staff].botbar - 6 * cfmt.uniformbeammelody;
+		y = staff_tb[s1->staff].botbar - 6 * cfmt.uniformbeammelody[0];
 	}
 	for (s = s1; ; s = s->next) {
 		if (s->abc_type == ABC_T_NOTE) {
 			if (s1->flags & ABC_F_GRACE) {
 				lim = 3 * (s->pits[s->nhd] - 18) + GHEAD_H
-					+ 1.8 + 3.5 * (s->nflags - 1);
+					+ cfmt.uniformbeamgracing[1]
+					+ GBEAM_SHIFT * (s->nflags - 1);
 				if (y < lim)
 					y = lim;
 			} else {
 				lim = 3 * (s->pits[0] - 18) - HEAD_H
-					- UBEAM_DEPTH - BEAM_SHIFT * (s->nflags - 1);
+					- cfmt.uniformbeammelody[1]
+					- BEAM_SHIFT * (s->nflags - 1);
 				if (y > lim)
 					y = lim;
 			}
@@ -674,12 +676,12 @@ static void draw_beams(struct BEAM *bm)
 		bshift = BEAM_SHIFT;
 		bstub = BEAM_STUB;
 		shift = .34;		/* (half width of the stem) */
-		bh = cfmt.uniformbeams ? UBEAM_DEPTH : BEAM_DEPTH;
+		bh = cfmt.uniformbeams ? cfmt.uniformbeammelody[1] : BEAM_DEPTH;
 	} else {
-		bshift = 3.5;
+		bshift = GBEAM_SHIFT;
 		bstub = 3.2;
 		shift = .29;
-		bh = 1.8;
+		bh = cfmt.uniformbeams ? cfmt.uniformbeamgracing[1] : 1.8;
 	}
 
 /*fixme: quick hack for stubs at end of beam and different stem directions*/

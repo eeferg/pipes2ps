@@ -105,7 +105,9 @@ music, if a newer version misbehaves.
      normal height, like single melody notes. Off by default; `%%flatbeams` is unchanged.
    - A beam moves out only to clear a notehead. With the defaults no
      pipe-scale note up to 32nds needs it.
-   - Melody beams are 10% thinner (`UBEAM_DEPTH` 2.88, against 3.2).
+   - Both take an optional second number, the beam thickness in points:
+     melody 2.9 (10% thinner than the normal 3.2), gracenotes 1.8.
+     PostScript output rounds it to 0.1.
 
 ## Work in progress
 

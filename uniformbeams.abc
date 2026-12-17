@@ -1,7 +1,7 @@
 % Level beams for pipe music: compare with %%uniformbeams 0 and %%flatbeams 1
 %%uniformbeams 1
-%%uniformbeammelody 1.7	% staff spaces below the bottom line
-%%uniformbeamgracing 3.9	% staff spaces above the top line
+%%uniformbeammelody 1.7 2.9	% staff spaces below the bottom line, thickness
+%%uniformbeamgracing 3.9 1.8	% staff spaces above the top line, thickness
 %%scale 0.7
 %%staffwidth 7in
 %%stretchlast 1

@@ -649,14 +649,20 @@ _`Uniform beams`
    notes with stems up, when there is one voice on the staff. Other
    beams are just flat. Notes without a beam keep their normal stems.
 
-   The distance from the staff to the outer edge of the beam is set in
-   staff spaces by ``%%uniformbeammelody`` (below the bottom line,
-   default 1.7) and ``%%uniformbeamgracing`` (above the top line,
-   default 3.9, level with the top of a single high A grace note).
-   A beam moves further out only if it would run into
-   a note head.
+   ``%%uniformbeammelody <height> [<thickness>]``, default ``1.7 2.9``,
+   and ``%%uniformbeamgracing <height> [<thickness>]``, default
+   ``3.9 1.8``, adjust the beams.
 
-   Melody beams are also drawn 10% thinner.
+   The height is the distance from the staff to the outer edge of the
+   beam, in staff spaces: below the bottom line for the melody, above the
+   top line for the grace notes (3.9 is level with the top of a single
+   high A grace note). A beam moves further out only if it would run
+   into a note head.
+
+   The thickness is in points before scaling (a staff space is 6),
+   drawn to the nearest 0.1. It must be less than 5 for the melody and
+   3.5 for the grace notes, or the beams would merge. Normal melody
+   beams are 3.2.
 
 EPS inclusion
    EPS files may be included inside tunes using the
