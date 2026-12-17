@@ -529,6 +529,7 @@ struct FORMAT { 		/* struct for page layout */
 	float breaklimit, maxshrink, lineskipfac, parskipfac, stemheight;
 	float gutter, indent, infospace, slurheight, tieheight, notespacingfactor, scale;
 	float staffsep, sysstaffsep, maxstaffsep, maxsysstaffsep, stretchlast;
+	float noteheadscale;
 	float uniformbeammelody[2], uniformbeamgracing[2]; /* height, thickness */
 	float staffscale;			// (treated in parse.c)
 	int abc2pscompat, alignbars, aligncomposer, autoclef;

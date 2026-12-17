@@ -98,6 +98,9 @@ music, if a newer version misbehaves.
 
 8. **`%%uniformbeams`** (experimental, branch `feature/uniform-beams`;
    `draw.c` `uniform_beam`, `format.c`).
+   - Level heights are for pipe tunes only (`is_uniform`: `K:HP`, `K:Hp` or
+     `-p`). Other keys keep their heights and slopes but get the same beam
+     thickness and spacing, so mixed books look consistent.
    - `%%uniformbeams 0|1` is only the switch (default 0; `%%flatbeams` is
      unchanged). `%%uniformbeammelody <height> [<thickness>]` (default
      `2 2`) and `%%uniformbeamgracing <height> [<thickness>]` (default
@@ -111,6 +114,13 @@ music, if a newer version misbehaves.
      stems 0.6). The white
      gap between stacked beams stays at 1.8 (melody) and 1.7 (gracenotes),
      so thinner beams sit closer together (`beam_shift`).
+
+9. **`%%noteheadscale`** (same branch; `draw.c` `draw_scaled_head`).
+   - Heads have no stroke, but the filled head is 6.5 high and the half head
+     6.95, against a staff space of 6. 0.92 makes filled, half and whole
+     heads 6.0 high. Default 1 (unchanged).
+   - Heads scale about their stem side, so stems and beams don't move.
+     Gracenotes are not affected.
 
 ## Work in progress
 

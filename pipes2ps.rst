@@ -645,9 +645,15 @@ Microtone pitches
 _`Uniform beams`
    ``%%uniformbeams 1`` draws flat beams that are all at the same
    height, whatever the notes, as in much printed pipe music.
-   It applies to beamed melody notes with stems down and beamed grace
+   It applies to bagpipe tunes only (``K:HP``, ``K:Hp`` or the option
+   ``-p``): to beamed melody notes with stems down and beamed grace
    notes with stems up, when there is one voice on the staff. Other
-   beams are just flat. Notes without a beam keep their normal stems.
+   beams of these tunes are just flat. Notes without a beam keep their
+   normal stems.
+
+   Tunes in other keys keep their normal beam heights and slopes, but
+   get the same beam thickness and spacing, so that all the tunes of a
+   book look alike.
 
    ``%%uniformbeams 0`` goes back to normal beams (or to flat beams with
    ``%%flatbeams 1``).
@@ -672,6 +678,14 @@ _`Uniform beams`
    are 3.2 and 1.8. The white gap between the beams of 16th notes and
    shorter does not depend on the thickness, so thinner beams are closer
    together.
+
+Note head size
+   ``%%noteheadscale <scale>`` changes the size of the note heads, in all
+   keys. The normal heads (1, the default) are a bit higher than a staff
+   space; 0.92 makes them fit exactly. With any other value than 1, the
+   half and whole note heads also get the height of the filled heads.
+   Grace notes, square breves, percussion heads and custom heads do not
+   change.
 
 EPS inclusion
    EPS files may be included inside tunes using the

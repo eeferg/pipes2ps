@@ -100,6 +100,7 @@ static struct format {
 	{"measurenb", &cfmt.measurenb, FORMAT_I, 0},
 	{"musicfont", &cfmt.musicfont, FORMAT_S, 1},
 	{"musicspace", &cfmt.musicspace, FORMAT_U, 0},
+	{"noteheadscale", &cfmt.noteheadscale, FORMAT_R, 0},
 	{"notespacingfactor", &cfmt.notespacingfactor, FORMAT_R, 1},
 	{"oneperpage", &cfmt.oneperpage, FORMAT_B, 0},
 	{"pageheight", &cfmt.pageheight, FORMAT_U, 1},
@@ -416,6 +417,7 @@ void set_format(void)
 	f->staffnonote = 1;
 	f->titletrim = 1;
 	f->aligncomposer = A_RIGHT;
+	f->noteheadscale = 1;
 	f->notespacingfactor = 1.414;
 	f->stemheight = STEM;
 	f->uniformbeammelody[0] = 2;	/* in staff spaces below the staff */

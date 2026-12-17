@@ -3,6 +3,8 @@
 % height from the staff (staff spaces) and thickness (points): these are the defaults
 %%uniformbeammelody 2 2
 %%uniformbeamgracing 3.9 1.2
+% note heads as high as a staff space (1 = normal)
+%%noteheadscale 0.92
 %%scale 0.7
 %%staffwidth 7in
 %%stretchlast 1

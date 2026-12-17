@@ -147,6 +147,15 @@ static struct SYMBOL *sym_dup(struct SYMBOL *s_orig)
 #define HEAD_H 3		/* half height of a note head */
 #define GHEAD_H 2		/* half height of a grace note head */
 
+/* -- check if uniform beams: only in bagpipe tunes -- */
+static int is_uniform(struct SYMBOL *s)
+{
+	int instr = voice_tb[s->voice].key.instr;
+
+	return cfmt.uniformbeams
+		&& (instr == K_HP || instr == K_Hp || pipeformat);
+}
+
 /* -- get the height of a uniform beam (%%uniformbeams) -- */
 /* The outer edge of all the beams is at a fixed distance from the staff:
  * above it for the grace notes with stems up, below it for the melody notes
@@ -159,7 +168,8 @@ static int uniform_beam(struct SYMBOL *s1,
 	struct SYMBOL *s;
 	float y, lim;
 
-	if (!cfmt.uniformbeams || s1->multi != 0)	/* one voice per staff */
+	if (!is_uniform(s1)
+	 || s1->multi != 0)			/* one voice per staff */
 		return 0;
 	if (s1->flags & ABC_F_GRACE) {
 		if (s1->stem <= 0)
@@ -374,7 +384,7 @@ if (s1->xs == s2->xs)
 	if ( cfmt.flatbeamgracing && s1->flags & ABC_F_GRACE)
 		a = 0;
 
-	if (cfmt.flatbeams || cfmt.uniformbeams) {
+	if (cfmt.flatbeams || is_uniform(s1)) {
 //		if (!(s1->flags & ABC_F_GRACE))
 //			b = -11 + staff_tb[staff].y;
 //		else
@@ -1660,6 +1670,37 @@ static void setdoty(struct SYMBOL *s,
 	}
 }
 
+/* -- draw a note head with %%noteheadscale -- */
+/* All the heads get the height of the scaled full head.
+ * The side of the head on the stem does not move, so the stems, beams..
+ * stay as they are.
+ * x and y are on the PostScript stack */
+static void draw_scaled_head(struct SYMBOL *s,
+			     int m,
+			     const char *p)
+{
+	float sx, sy, dx;
+
+	sx = sy = cfmt.noteheadscale;
+	dx = 0;
+	if (!cfmt.musicfont) {			/* heights of the built-in heads */
+		if (*p == 'H' && p[1] == 'd')
+			sy *= 6.5 / 6.95;	/* half */
+		else if (*p == 'H')
+			sx = sy *= 6.5 / 6.;	/* whole, breve */
+	}
+	if (p[1] == 'd') {			/* if stem */
+		int master = s->stem > 0 ? 0 : s->nhd;
+
+		dx = s->stem > 0 ? STEM_XOFF : -STEM_XOFF;
+		if (s->u.note.notes[m].shhd != s->u.note.notes[master].shhd)
+			dx = -dx;		/* other side of the stem */
+		dx *= (1 - sx) / sx;
+	}
+	a2b("gsave 2 copy T %.3f %.3f scale %.2f 0 %s grestore xydef",
+		sx, sy, dx, p);
+}
+
 /* -- draw m-th head with accidentals and dots -- */
 /* (the staves are defined) */
 static void draw_basic_note(float x,
@@ -1762,7 +1803,13 @@ static void draw_basic_note(float x,
 		old_color = cur_color;
 		set_color(note->color);
 	}
-	a2b("%s", p);
+	if (cfmt.noteheadscale != 1
+	 && (strcmp(p, "hd") == 0 || strcmp(p, "Hd") == 0
+	  || strcmp(p, "HD") == 0 || strcmp(p, "HDD") == 0)
+	 && !note->head)
+		draw_scaled_head(s, m, p);
+	else
+		a2b("%s", p);
 
 	/* draw the dots */
 /*fixme: to see for grace notes*/
