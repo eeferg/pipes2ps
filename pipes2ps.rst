@@ -649,20 +649,30 @@ _`Uniform beams`
    notes with stems up, when there is one voice on the staff. Other
    beams are just flat. Notes without a beam keep their normal stems.
 
-   ``%%uniformbeammelody <height> [<thickness>]``, default ``1.7 2.9``,
-   and ``%%uniformbeamgracing <height> [<thickness>]``, default
-   ``3.9 1.8``, adjust the beams.
+   ``%%uniformbeams 0`` goes back to normal beams (or to flat beams with
+   ``%%flatbeams 1``). So a format file may turn uniform beams on for all
+   the tunes, and a tune may turn them off.
 
-   The height is the distance from the staff to the outer edge of the
+   The beams may be adjusted by up to four numbers after the ``1``::
+
+     %%uniformbeams 1 <melody height> <melody thickness>
+                      <grace height> <grace thickness>
+
+   (on a single line). Numbers left out do not change; the defaults are
+   ``2 2 3.9 1.2``.
+
+   A height is the distance from the staff to the outer edge of the
    beam, in staff spaces: below the bottom line for the melody, above the
    top line for the grace notes (3.9 is level with the top of a single
    high A grace note). A beam moves further out only if it would run
    into a note head.
 
-   The thickness is in points before scaling (a staff space is 6),
-   drawn to the nearest 0.1. It must be less than 5 for the melody and
-   3.5 for the grace notes, or the beams would merge. Normal melody
-   beams are 3.2.
+   A thickness is in points before scaling (a staff space is 6, a
+   melody stem 0.7, a grace note stem 0.6). It must be less than 5 for
+   the melody and 3.5 for the grace notes. Without uniform beams, these
+   are 3.2 and 1.8. The white gap between the beams of 16th notes and
+   shorter does not depend on the thickness, so thinner beams are closer
+   together.
 
 EPS inclusion
    EPS files may be included inside tunes using the

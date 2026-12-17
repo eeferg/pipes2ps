@@ -93,6 +93,7 @@ enum accidentals {
 #define STEM_CH_MIN3	 9	/* ... for notes with three beams */
 #define STEM_CH_MIN4	 9	/* ... for notes with four beams */
 #define BEAM_DEPTH	3.2	/* width of a beam stroke */
+#define GBEAM_DEPTH	1.8	/* same for the grace notes */
 #define BEAM_OFFSET	0.25	/* pos of flat beam relative to staff line */
 #define BEAM_SHIFT	5.0	/* shift of second and third beams */
 #define GBEAM_SHIFT	3.5	/* same for the grace notes */

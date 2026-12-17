@@ -150,9 +150,7 @@ static struct format {
 	{"topmargin", &cfmt.topmargin, FORMAT_U, 1},
 	{"topspace", &cfmt.topspace, FORMAT_U, 0},
 	{"tuplets", &cfmt.tuplets, FORMAT_I, 3},
-	{"uniformbeamgracing", cfmt.uniformbeamgracing, FORMAT_R, 4},
-	{"uniformbeammelody", cfmt.uniformbeammelody, FORMAT_R, 4},
-	{"uniformbeams", &cfmt.uniformbeams, FORMAT_B, 0},
+	{"uniformbeams", &cfmt.uniformbeams, FORMAT_B, 4},
 	{"vocalfont", &cfmt.font_tb[VOCALFONT], FORMAT_F, 0},
 	{"vocalspace", &cfmt.vocalspace, FORMAT_U, 0},
 	{"voicefont", &cfmt.font_tb[VOICEFONT], FORMAT_F, 0},
@@ -418,9 +416,9 @@ void set_format(void)
 	f->aligncomposer = A_RIGHT;
 	f->notespacingfactor = 1.414;
 	f->stemheight = STEM;
-	f->uniformbeammelody[0] = 1.7;	/* in staff spaces below the staff */
-	f->uniformbeammelody[1] = 2.9;	/* thickness in points */
-	f->uniformbeamgracing[1] = 1.8;
+	f->uniformbeammelody[0] = 2;	/* in staff spaces below the staff */
+	f->uniformbeammelody[1] = 2;	/* thickness in points */
+	f->uniformbeamgracing[1] = 1.2;
 	f->uniformbeamgracing[0] = 3.9;	/* in staff spaces above the staff
 					 * (top of a single high A grace note) */
 #ifndef WIN32
@@ -508,6 +506,14 @@ static char *yn[2] = {"no","yes"};
 			case 0:
 				printf("%s\n", yn[*((int *) fd->v)]);
 				break;
+			case 4:				/* uniformbeams */
+				printf("%s %.2f %.2f %.2f %.2f\n",
+					yn[cfmt.uniformbeams],
+					cfmt.uniformbeammelody[0],
+					cfmt.uniformbeammelody[1],
+					cfmt.uniformbeamgracing[0],
+					cfmt.uniformbeamgracing[1]);
+				break;
 			case 1: {			/* writefields */
 				int i;
 
@@ -574,11 +580,7 @@ static char *yn[2] = {"no","yes"};
 			}
 			break;
 		case FORMAT_R:
-			if (fd->subtype == 4)		/* uniformbeamxxx */
-				printf("%.2f %.2f\n", ((float *) fd->v)[0],
-						((float *) fd->v)[1]);
-			else
-				printf("%.2f\n", *((float *) fd->v));
+			printf("%.2f\n", *((float *) fd->v));
 			break;
 		case FORMAT_F: {
 			struct FONTSPEC *s;
@@ -1229,6 +1231,38 @@ void interpret_fmt_line(char *w,		/* keyword */
 					deco['M'] = "lowermordent";
 			}
 			break;
+		case 4: {			/* %%uniformbeams */
+			float v[4];		/* melody height, thickness,
+						 * gracing height, thickness */
+
+			memcpy(v, cfmt.uniformbeammelody, sizeof v / 2);
+			memcpy(v + 2, cfmt.uniformbeamgracing, sizeof v / 2);
+			q = p;
+			while (*q != '\0' && !isspace((unsigned char) *q))
+				q++;
+			for (i = 0; ; i++) {
+				char *r;
+
+				while (isspace((unsigned char) *q))
+					q++;
+				if (*q == '\0')
+					break;
+				if (i >= 4)
+					goto bad;
+				v[i] = strtod(q, &r);
+				if (r == q
+				 || (*r != '\0' && !isspace((unsigned char) *r))
+				 || !(v[i] > 0))
+					goto bad;
+				q = r;
+			}
+			if (v[1] >= BEAM_SHIFT || v[3] >= GBEAM_SHIFT)
+				goto bad;
+			memcpy(cfmt.uniformbeammelody, v, sizeof v / 2);
+			memcpy(cfmt.uniformbeamgracing, v + 2, sizeof v / 2);
+			cfmt.uniformbeams = get_bool(p);
+			break;
+		    }
 		case 1:	{			/* %%writefields */
 			bool boolv;
 			unsigned u;
@@ -1339,25 +1373,6 @@ void interpret_fmt_line(char *w,		/* keyword */
 			if (f < 0.5 || f > 1)
 				goto bad;
 			break;
-		case 4: {			/* uniformbeamxxx height [thickness] */
-			float v2, max;
-
-			if (f <= 0)
-				goto bad;
-			while (isspace((unsigned char) *q))
-				q++;
-			if (*q == '\0')
-				break;		/* keep the thickness */
-			v2 = strtod(q, &q);
-			while (isspace((unsigned char) *q))
-				q++;
-			max = fd->v == cfmt.uniformbeamgracing ?
-					GBEAM_SHIFT : BEAM_SHIFT;
-			if (*q != '\0' || v2 <= 0 || v2 >= max)
-				goto bad;	/* (the beams would merge) */
-			((float *) fd->v)[1] = v2;
-			break;
-		    }
 		}
 		*((float *) fd->v) = f;
 		break;

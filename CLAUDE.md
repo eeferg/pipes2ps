@@ -98,16 +98,18 @@ music, if a newer version misbehaves.
 
 8. **`%%uniformbeams`** (experimental, branch `feature/uniform-beams`;
    `draw.c` `uniform_beam`, `format.c`).
-   - Flat beams at one height: `%%uniformbeammelody` (1.7 spaces below the
-     staff) and `%%uniformbeamgracing` (3.9 above), measured to the beam's
-     outer edge. 3.9 is the top of a single high A gracenote; the lowest of
-     three beams is then about 2.4 above. Single gracenotes keep their
-     normal height, like single melody notes. Off by default; `%%flatbeams` is unchanged.
-   - A beam moves out only to clear a notehead. With the defaults no
-     pipe-scale note up to 32nds needs it.
-   - Both take an optional second number, the beam thickness in points:
-     melody 2.9 (10% thinner than the normal 3.2), gracenotes 1.8.
-     PostScript output rounds it to 0.1.
+   - `%%uniformbeams <0|1> [melody height] [thickness] [gracenote height]
+     [thickness]`, default `0 2 2 3.9 1.2`. Off by default; `%%flatbeams`
+     is unchanged. Set it in a `.fmt` file and turn it off per tune with
+     `%%uniformbeams 0`.
+   - Heights are staff spaces from the staff to the beam's outer edge. 3.9
+     is the top of a single high A gracenote. Single gracenotes keep their
+     normal height, like single melody notes. A beam moves out only to
+     clear a notehead.
+   - Thicknesses are points (melody stems are 0.7, gracenote
+     stems 0.6). The white
+     gap between stacked beams stays at 1.8 (melody) and 1.7 (gracenotes),
+     so thinner beams sit closer together (`beam_shift`).
 
 ## Work in progress
 

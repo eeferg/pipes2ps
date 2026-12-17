@@ -76,6 +76,24 @@ static float rnd6(float y)
 	return iy - y;
 }
 
+/* -- get the thickness of a beam -- */
+static float beam_depth(int grace)
+{
+	if (cfmt.uniformbeams)
+		return grace ? cfmt.uniformbeamgracing[1]
+				: cfmt.uniformbeammelody[1];
+	return grace ? GBEAM_DEPTH : BEAM_DEPTH;
+}
+
+/* -- get the distance between the beams of 16th notes and shorter -- */
+/* (the white gap is the same whatever the thickness) */
+static float beam_shift(int grace)
+{
+	if (grace)
+		return GBEAM_SHIFT - GBEAM_DEPTH + beam_depth(grace);
+	return BEAM_SHIFT - BEAM_DEPTH + beam_depth(grace);
+}
+
 /* -- compute the best vertical offset for the beams -- */
 static float b_pos(int grace,
 		   int stem,
@@ -85,8 +103,8 @@ static float b_pos(int grace,
 	float d1, d2, shift, depth;
 	float top, bot;
 
-	shift = !grace ? BEAM_SHIFT : 3.5;
-	depth = !grace ? BEAM_DEPTH : 1.8;
+	shift = beam_shift(grace);
+	depth = beam_depth(grace);
 	if (stem > 0) {
 		bot = b - (flags - 1) * shift - depth;
 		if (bot > 26)
@@ -156,14 +174,14 @@ static int uniform_beam(struct SYMBOL *s1,
 		if (s->abc_type == ABC_T_NOTE) {
 			if (s1->flags & ABC_F_GRACE) {
 				lim = 3 * (s->pits[s->nhd] - 18) + GHEAD_H
-					+ cfmt.uniformbeamgracing[1]
-					+ GBEAM_SHIFT * (s->nflags - 1);
+					+ beam_depth(1)
+					+ beam_shift(1) * (s->nflags - 1);
 				if (y < lim)
 					y = lim;
 			} else {
 				lim = 3 * (s->pits[0] - 18) - HEAD_H
-					- cfmt.uniformbeammelody[1]
-					- BEAM_SHIFT * (s->nflags - 1);
+					- beam_depth(0)
+					- beam_shift(0) * (s->nflags - 1);
 				if (y > lim)
 					y = lim;
 			}
@@ -652,7 +670,10 @@ static void draw_beam(float x1,
 	x2 -= x1;
 	dy2 = bm->a * x2;
 
-	putf(h);
+	if (cfmt.uniformbeams)
+		a2b("%.2f ", h);		/* (thin beams need the precision) */
+	else
+		putf(h);
 	putx(x2);
 	putf(dy2);
 	putxy(x1, y1);
@@ -673,15 +694,15 @@ static void draw_beams(struct BEAM *bm)
 //	set_scale(s1);
 	s2 = bm->s2;
 	if (!(s1->flags & ABC_F_GRACE)) {
-		bshift = BEAM_SHIFT;
+		bshift = beam_shift(0);
 		bstub = BEAM_STUB;
 		shift = .34;		/* (half width of the stem) */
-		bh = cfmt.uniformbeams ? cfmt.uniformbeammelody[1] : BEAM_DEPTH;
+		bh = beam_depth(0);
 	} else {
-		bshift = GBEAM_SHIFT;
+		bshift = beam_shift(1);
 		bstub = 3.2;
 		shift = .29;
-		bh = cfmt.uniformbeams ? cfmt.uniformbeamgracing[1] : 1.8;
+		bh = beam_depth(1);
 	}
 
 /*fixme: quick hack for stubs at end of beam and different stem directions*/
