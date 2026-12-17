@@ -93,6 +93,7 @@ enum accidentals {
 #define STEM_CH_MIN3	 9	/* ... for notes with three beams */
 #define STEM_CH_MIN4	 9	/* ... for notes with four beams */
 #define BEAM_DEPTH	3.2	/* width of a beam stroke */
+#define UBEAM_DEPTH	2.88	/* same with %%uniformbeams (10% thinner) */
 #define BEAM_OFFSET	0.25	/* pos of flat beam relative to staff line */
 #define BEAM_SHIFT	5.0	/* shift of second and third beams */
 /*  To align the 4th beam as the 1st: shift=6-(depth-2*offset)/3  */
@@ -527,6 +528,7 @@ struct FORMAT { 		/* struct for page layout */
 	float breaklimit, maxshrink, lineskipfac, parskipfac, stemheight;
 	float gutter, indent, infospace, slurheight, tieheight, notespacingfactor, scale;
 	float staffsep, sysstaffsep, maxstaffsep, maxsysstaffsep, stretchlast;
+	float uniformbeammelody, uniformbeamgracing;
 	float staffscale;			// (treated in parse.c)
 	int abc2pscompat, alignbars, aligncomposer, autoclef;
 	int barsperstaff, breakoneoln, bstemdown, cancelkey, capo;
@@ -544,7 +546,7 @@ struct FORMAT { 		/* struct for page layout */
 	int setdefl, shiftunison, splittune, squarebreve;
 	int staffnonote, straightflags, stretchstaff;
 	int textoption, titlecaps, titleleft, titletrim;
-	int timewarn, transpose, tuplets;
+	int timewarn, transpose, tuplets, uniformbeams;
 	char *bgcolor, *dateformat, *header, *footer, *header2, *footer2, *titleformat;
 	char *musicfont;
 	struct FONTSPEC font_tb[FONT_MAX];

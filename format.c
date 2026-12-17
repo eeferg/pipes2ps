@@ -150,6 +150,9 @@ static struct format {
 	{"topmargin", &cfmt.topmargin, FORMAT_U, 1},
 	{"topspace", &cfmt.topspace, FORMAT_U, 0},
 	{"tuplets", &cfmt.tuplets, FORMAT_I, 3},
+	{"uniformbeamgracing", &cfmt.uniformbeamgracing, FORMAT_R, 0},
+	{"uniformbeammelody", &cfmt.uniformbeammelody, FORMAT_R, 0},
+	{"uniformbeams", &cfmt.uniformbeams, FORMAT_B, 0},
 	{"vocalfont", &cfmt.font_tb[VOCALFONT], FORMAT_F, 0},
 	{"vocalspace", &cfmt.vocalspace, FORMAT_U, 0},
 	{"voicefont", &cfmt.font_tb[VOICEFONT], FORMAT_F, 0},
@@ -415,6 +418,9 @@ void set_format(void)
 	f->aligncomposer = A_RIGHT;
 	f->notespacingfactor = 1.414;
 	f->stemheight = STEM;
+	f->uniformbeammelody = 1.7;	/* in staff spaces below the staff */
+	f->uniformbeamgracing = 3.9;	/* in staff spaces above the staff
+					 * (top of a single high A grace note) */
 #ifndef WIN32
 	f->dateformat = strdup("%b %e, %Y %H:%M");
 #else

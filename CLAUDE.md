@@ -96,6 +96,17 @@ music, if a newer version misbehaves.
    - Install now copies `piobaireachd.abh` into the format folder, so tunes
      anywhere can include it.
 
+8. **`%%uniformbeams`** (experimental, branch `feature/uniform-beams`;
+   `draw.c` `uniform_beam`, `format.c`).
+   - Flat beams at one height: `%%uniformbeammelody` (1.7 spaces below the
+     staff) and `%%uniformbeamgracing` (3.9 above), measured to the beam's
+     outer edge. 3.9 is the top of a single high A gracenote; the lowest of
+     three beams is then about 2.4 above. Single gracenotes keep their
+     normal height, like single melody notes. Off by default; `%%flatbeams` is unchanged.
+   - A beam moves out only to clear a notehead. With the defaults no
+     pipe-scale note up to 32nds needs it.
+   - Melody beams are 10% thinner (`UBEAM_DEPTH` 2.88, against 3.2).
+
 ## Work in progress
 
 - **Chords for accompanying instruments:** branch

@@ -169,6 +169,8 @@ List of the options
 
    This corresponds to the ``%%flatbeams`` formatting parameter.
 
+   See also ``%%uniformbeams`` in `Uniform beams`_.
+
 -G, +G
    Omit slurs on grace notes.
 
@@ -639,6 +641,22 @@ Microtone pitches
    is built-in support for quarter-tone accidentals (1/2 and
    3/2 sharps and flats); for other values, rendering functions
    must be defined using ``%%postscript``.
+
+_`Uniform beams`
+   ``%%uniformbeams 1`` draws flat beams that are all at the same
+   height, whatever the notes, as in much printed pipe music.
+   It applies to beamed melody notes with stems down and beamed grace
+   notes with stems up, when there is one voice on the staff. Other
+   beams are just flat. Notes without a beam keep their normal stems.
+
+   The distance from the staff to the outer edge of the beam is set in
+   staff spaces by ``%%uniformbeammelody`` (below the bottom line,
+   default 1.7) and ``%%uniformbeamgracing`` (above the top line,
+   default 3.9, level with the top of a single high A grace note).
+   A beam moves further out only if it would run into
+   a note head.
+
+   Melody beams are also drawn 10% thinner.
 
 EPS inclusion
    EPS files may be included inside tunes using the

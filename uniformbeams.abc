@@ -1,0 +1,14 @@
+% Level beams for pipe music: compare with %%uniformbeams 0 and %%flatbeams 1
+%%uniformbeams 1
+%%uniformbeammelody 1.7	% staff spaces below the bottom line
+%%uniformbeamgracing 3.9	% staff spaces above the top line
+%%scale 0.7
+%%staffwidth 7in
+%%stretchlast 1
+X:1
+T:Uniform beams
+M:4/4
+L:1/8
+K:HP
+{a}AB{d}cd {g}ef{g}fg|{Gdc}d2{gef}e2 {ag}a>g {GdG}a2|{gAGAG}A4 {g}G/A/B/c/ {gcd}cA|{aga}g/a/g/e/ {gf}g/f/e/d/ {gBd}B<G {GdGe}A2|
+{g}G//A//B//c// {g}d//e//f//g// {ag}a{g}a {d}G{e}G|{GAGAG}B/>A/G/>A/ (3{g}ABc {gde}d>B {g}G4|

@@ -126,6 +126,53 @@ static struct SYMBOL *sym_dup(struct SYMBOL *s_orig)
 	return s;
 }
 
+#define HEAD_H 3		/* half height of a note head */
+#define GHEAD_H 2		/* half height of a grace note head */
+
+/* -- get the height of a uniform beam (%%uniformbeams) -- */
+/* The outer edge of all the beams is at a fixed distance from the staff:
+ * above it for the grace notes with stems up, below it for the melody notes
+ * with stems down. The other beams are not concerned (return 0).
+ * The beam moves away from the staff only when it would run into a note head. */
+static int uniform_beam(struct SYMBOL *s1,
+			struct SYMBOL *s2,
+			float *p_y)
+{
+	struct SYMBOL *s;
+	float y, lim;
+
+	if (!cfmt.uniformbeams || s1->multi != 0)	/* one voice per staff */
+		return 0;
+	if (s1->flags & ABC_F_GRACE) {
+		if (s1->stem <= 0)
+			return 0;
+		y = staff_tb[s1->staff].topbar + 6 * cfmt.uniformbeamgracing;
+	} else {
+		if (s1->stem >= 0)
+			return 0;
+		y = staff_tb[s1->staff].botbar - 6 * cfmt.uniformbeammelody;
+	}
+	for (s = s1; ; s = s->next) {
+		if (s->abc_type == ABC_T_NOTE) {
+			if (s1->flags & ABC_F_GRACE) {
+				lim = 3 * (s->pits[s->nhd] - 18) + GHEAD_H
+					+ 1.8 + 3.5 * (s->nflags - 1);
+				if (y < lim)
+					y = lim;
+			} else {
+				lim = 3 * (s->pits[0] - 18) - HEAD_H
+					- UBEAM_DEPTH - BEAM_SHIFT * (s->nflags - 1);
+				if (y > lim)
+					y = lim;
+			}
+		}
+		if (s == s2)
+			break;
+	}
+	*p_y = y;
+	return 1;
+}
+
 /* -- calculate a beam -- */
 /* (the staves may be defined or not) */
 static int calculate_beam(struct BEAM *bm,
@@ -134,7 +181,7 @@ static int calculate_beam(struct BEAM *bm,
 	struct SYMBOL *s, *s2;
 	int notes, nflags, staff, voice, two_staves, two_dir, visible = 0;
 	float x, y, ys, a, b, max_stem_err;
-	float sx, sy, sxx, sxy, syy, a0, stem_xoff, scale;
+	float sx, sy, sxx, sxy, syy, a0, stem_xoff, scale, y_uniform;
 	static float min_tb[2][6] = {
 		{STEM_MIN, STEM_MIN,
 			STEM_MIN2, STEM_MIN3, STEM_MIN4, STEM_MIN4},
@@ -307,7 +354,7 @@ if (s1->xs == s2->xs)
 	if ( cfmt.flatbeamgracing && s1->flags & ABC_F_GRACE)
 		a = 0;
 
-	if (cfmt.flatbeams) {
+	if (cfmt.flatbeams || cfmt.uniformbeams) {
 //		if (!(s1->flags & ABC_F_GRACE))
 //			b = -11 + staff_tb[staff].y;
 //		else
@@ -315,6 +362,12 @@ if (s1->xs == s2->xs)
 		a = 0;
 	}
 	b = (sy - a * sx) / notes;	/* recalculate b for new slope */
+
+	/* have all the beams at the same height when asked */
+	if (!two_staves && !two_dir && uniform_beam(s1, s2, &y_uniform)) {
+		b = y_uniform + staff_tb[staff].y;
+		goto adjust;
+	}
 
 /*fixme: have a look again*/
 	/* have room for the symbols in the staff */
@@ -503,6 +556,7 @@ if (s1->xs == s2->xs)
 		b += b_pos(s1->flags & ABC_F_GRACE, s1->stem, nflags,
 				b - staff_tb[staff].y);
 
+adjust:
 	/* adjust final stems and rests under beam */
 	for (s = s1; ; s = s->next) {
 		float dy;
@@ -620,7 +674,7 @@ static void draw_beams(struct BEAM *bm)
 		bshift = BEAM_SHIFT;
 		bstub = BEAM_STUB;
 		shift = .34;		/* (half width of the stem) */
-		bh = BEAM_DEPTH;
+		bh = cfmt.uniformbeams ? UBEAM_DEPTH : BEAM_DEPTH;
 	} else {
 		bshift = 3.5;
 		bstub = 3.2;

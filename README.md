@@ -124,6 +124,7 @@ conventions (`K:HP` / `K:Hp`, gracenote syntax), see bww-abc's
 | [`piob/`](piob/) | Piobaireachd Society-style movement markers (`piobaireachd.abh`) and an example setting |
 | [`editors/`](editors/) | Sublime Text key bindings for typing bagpipe embellishments (`{gef}e`, `{GdG}c` …) |
 | [`CLAUDE.md`](CLAUDE.md) | Change log of this edition's fixes, with the reasoning behind each |
+| [`uniformbeams.abc`](uniformbeams.abc) | Example of `%%uniformbeams 1`: flat beams all at one height, for melody notes and for gracenotes |
 
 Bagpipe rendering fixes so far:
 - Gracenote noteheads aligned with their stems, and drawn 20% smaller.
