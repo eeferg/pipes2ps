@@ -61,6 +61,7 @@ music, if a newer version misbehaves.
 | 2026-01-26 | Fossil snapshot used for the sync: `53e682e6675a14f5`, v8.14.18 |
 | 2026-06-19 | Ed's edition created, with git history preserved, Fossil changes merged and the Pango fix applied |
 | 2026-11-27 | Renamed abcm2ps-ghb → pipes2ps. Piobaireachd add-ons moved in from abc-piob. |
+| 2026-12-18 | `%%uniformbeams`, `%%noteheadscale` and the configuration guide (`docs/configuration.md`) merged into main. |
 
 ## Changes in this edition
 
@@ -96,7 +97,7 @@ music, if a newer version misbehaves.
    - Install now copies `piobaireachd.abh` into the format folder, so tunes
      anywhere can include it.
 
-8. **`%%uniformbeams`** (experimental, branch `feature/uniform-beams`;
+8. **`%%uniformbeams`** (merged 2026-12-18;
    `draw.c` `uniform_beam`, `format.c`).
    - Level heights are for pipe tunes only (`is_uniform`: `K:HP`, `K:Hp` or
      `-p`). Other keys keep their heights and slopes but get the same beam
@@ -115,7 +116,7 @@ music, if a newer version misbehaves.
      gap between stacked beams stays at 1.8 (melody) and 1.7 (gracenotes),
      so thinner beams sit closer together (`beam_shift`).
 
-9. **`%%noteheadscale`** (same branch; `draw.c` `draw_scaled_head`).
+9. **`%%noteheadscale`** (merged 2026-12-18; `draw.c` `draw_scaled_head`).
    - Heads have no stroke, but the filled head is 6.5 high and the half head
      6.95, against a staff space of 6. 0.92 makes filled, half and whole
      heads 6.0 high. Default 1 (unchanged).

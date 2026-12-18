@@ -130,6 +130,10 @@ Bagpipe rendering fixes so far:
 - Gracenote noteheads aligned with their stems, and drawn 20% smaller.
 - `K:HP` / `K:Hp` combine with `clef=none`.
 - Upper mordent strokes widened so they survive EPS → PDF conversion.
+- `%%uniformbeams`: level beams at one height for pipe tunes, with the
+  height and thickness set in the format file.
+- `%%noteheadscale`: note heads sized to the staff space (0.92 makes them
+  exactly one space high).
 - Pango text rendering moved to the HarfBuzz API (builds cleanly on current
   Ubuntu).
 
