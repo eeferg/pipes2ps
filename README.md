@@ -136,6 +136,8 @@ Bagpipe rendering fixes so far:
 ## Documentation
 
 - [`pipes2ps.rst`](pipes2ps.rst): the manual page (all command-line options).
+- [`docs/configuration.md`](docs/configuration.md): configuration guide to
+  the format-file settings, with the pipe music settings grouped first.
 - Format parameters and features:
   [abcm2ps-doc](http://moinejf.free.fr/abcm2ps-doc/index.html).
   It describes abcm2ps, and everything there applies to pipes2ps.
