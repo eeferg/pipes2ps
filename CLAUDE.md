@@ -10,8 +10,8 @@ basic chord notation for accompanying instruments.
 It is one part of a suite:
 
 - **pipes2ps:** ABC → score.
-- **bww-abc** (`~/projects/eeferg/bww-abc`): BWW ↔ ABC conversion.
-- **A LaTeX tune-book framework (later):** `~/projects/eeferg/abc-piob` holds
+- **bww-abc** (`~/projects/bww-abc`): BWW ↔ ABC conversion.
+- **A LaTeX tune-book framework (later):** `~/projects/abc-piob` holds
   its seed (`.tex` templates, the `makepdf`/`abc2eps`/`cleantex` scripts), and
   `na_maragan_collection` is the working example.
 
@@ -40,7 +40,7 @@ builds `./pipes2ps`. One compiler warning is upstream and expected.
 
 Build the previous commit in a scratch worktree. Then typeset the bundled
 `*.abc`, `piob/*.abc` and every tune in
-`~/projects/eeferg/na_maragan_collection/tunes` with both binaries (use
+`~/projects/na_maragan_collection/tunes` with both binaries (use
 `-F na_maragan_collection/format/format.fmt`, and run in each tune's folder).
 Compare the PostScript, ignoring the `%%Creator`, `%%CreationDate` and
 `%CommandLine` lines. The rename was checked this way: 331 of 331 files were
