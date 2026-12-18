@@ -212,10 +212,34 @@ several voices on a staff, beams are drawn as usual.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `noteheadscale` | `1` | Scales melody note heads. `0.92` makes them exactly one staff space high (the normal heads are a little taller). Stems and beams don't move. It applies in every key, so mixed books stay alike. Gracenotes are not changed. |
-| `gracespace` | `6.5 8 12` | Space around gracenotes, in staff units: before the first gracenote, between gracenotes, and after the last gracenote (before its melody note). Each must be 25 or less. Pipe music usually looks better a little tighter, for example `6 5.5 10`. |
+| `noteheadscale` | `1` | Scales melody note heads. `0.92` makes them exactly one staff space high (the normal heads are a little taller). Stems and beams don't move. It applies in every key, so mixed books stay alike. Gracenotes are not changed. **With `musicfont`, set it back to `1`** (see below). |
+| `gracespace` | `6.5 8 12` | Space around gracenotes, in staff units (a staff space is 6): before the first gracenote, between gracenotes, and after the last gracenote (before its melody note). Each must be 25 or less. See below for values that suit pipe music. |
 | `graceslurs` | `1` | Draw a slur from gracenotes to their melody note. Never drawn in pipe keys. Same as `-G` (off). |
 | `graceword` | `0` | Let lyrics (`w:`) attach to gracenotes. |
+
+**Gracenote spacing.** The default spacing suits the odd gracenote in
+other music. Pipe tunes carry a gracenote or a movement on most melody
+notes, and at the default spacing a doubling, grip or taorluath takes so
+much room that lines easily become overfull. Pulling the gracenotes
+together, mainly by reducing the middle value, keeps the movements
+compact:
+
+| | before | between | after |
+|---|---|---|---|
+| Default | 6.5 | 8 | 12 |
+| Na Maragan collection | 6 | 5.5 | 10 |
+| `piobaireachd.abh` | 7 | 6 | 12 |
+
+The middle value has the most effect, because it applies once for every
+gracenote after the first in a movement. If lines still come out
+overfull, also reduce `scale`.
+
+**Note head size with a music font.** The 0.92 figure is for the
+note heads built into pipes2ps, which are a little taller than a staff
+space. The heads of an SMuFL music font (`musicfont`, for example
+Bravura) are already designed to fit one staff space, so 0.92 would make
+them about 8% too small. If a format file sets both, change it to
+`noteheadscale 1`.
 
 ### 3.4 Piobaireachd
 
@@ -448,7 +472,8 @@ computer can be used in PostScript output.
 them inside any text with `$1` to `$4`, and back with `$0`.
 
 `musicfont <name>` uses an SMuFL music font (such as Bravura) for the
-music symbols instead of the built-in drawings. `pango 0` turns Pango
+music symbols instead of the built-in drawings. Use `noteheadscale 1`
+with it (see [3.3](#33-note-heads-and-gracenotes)). `pango 0` turns Pango
 off.
 
 ---

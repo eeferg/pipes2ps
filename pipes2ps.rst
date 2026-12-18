@@ -687,6 +687,9 @@ Note head size
    Grace notes, square breves, percussion heads and custom heads do not
    change.
 
+   The 0.92 figure is for the built-in heads only. The heads of an SMuFL
+   font (``%%musicfont``) already fit a staff space, so use 1 with them.
+
 EPS inclusion
    EPS files may be included inside tunes using the
    pseudo-comment ``%%EPS <file>``.
