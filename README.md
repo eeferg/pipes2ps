@@ -124,17 +124,24 @@ conventions (`K:HP` / `K:Hp`, gracenote syntax), see bww-abc's
 | [`piob/`](piob/) | Piobaireachd Society-style movement markers (`piobaireachd.abh`) and an example setting |
 | [`editors/`](editors/) | Sublime Text key bindings for typing bagpipe embellishments (`{gef}e`, `{GdG}c` …) |
 | [`CLAUDE.md`](CLAUDE.md) | Change log of this edition's fixes, with the reasoning behind each |
+| [`uniformbeams.abc`](uniformbeams.abc) | Example of `%%uniformbeams 1`: flat beams all at one height, for melody notes and for gracenotes; and of `%%noteheadscale` |
 
 Bagpipe rendering fixes so far:
 - Gracenote noteheads aligned with their stems, and drawn 20% smaller.
 - `K:HP` / `K:Hp` combine with `clef=none`.
 - Upper mordent strokes widened so they survive EPS → PDF conversion.
+- `%%uniformbeams`: level beams at one height for pipe tunes, with the
+  height and thickness set in the format file.
+- `%%noteheadscale`: note heads sized to the staff space (0.92 makes them
+  exactly one space high).
 - Pango text rendering moved to the HarfBuzz API (builds cleanly on current
   Ubuntu).
 
 ## Documentation
 
 - [`pipes2ps.rst`](pipes2ps.rst): the manual page (all command-line options).
+- [`docs/configuration.md`](docs/configuration.md): configuration guide to
+  the format-file settings, with the pipe music settings grouped first.
 - Format parameters and features:
   [abcm2ps-doc](http://moinejf.free.fr/abcm2ps-doc/index.html).
   It describes abcm2ps, and everything there applies to pipes2ps.

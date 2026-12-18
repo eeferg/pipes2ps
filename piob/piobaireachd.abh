@@ -87,6 +87,7 @@
 %%deco fmt 3 hld 12 7 7
 %
 %%flatbeams 0
+%%uniformbeams 0
 %gracespace 6.5 6 18
 %%gracespace 7 6 12
 %%staffsep 38pt

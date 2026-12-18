@@ -93,8 +93,10 @@ enum accidentals {
 #define STEM_CH_MIN3	 9	/* ... for notes with three beams */
 #define STEM_CH_MIN4	 9	/* ... for notes with four beams */
 #define BEAM_DEPTH	3.2	/* width of a beam stroke */
+#define GBEAM_DEPTH	1.8	/* same for the grace notes */
 #define BEAM_OFFSET	0.25	/* pos of flat beam relative to staff line */
 #define BEAM_SHIFT	5.0	/* shift of second and third beams */
+#define GBEAM_SHIFT	3.5	/* same for the grace notes */
 /*  To align the 4th beam as the 1st: shift=6-(depth-2*offset)/3  */
 #define BEAM_FLATFAC	0.6	/* factor to decrease slope of long beams */
 #define BEAM_THRESH	0.06	/* flat beam if slope below this threshold */
@@ -527,6 +529,8 @@ struct FORMAT { 		/* struct for page layout */
 	float breaklimit, maxshrink, lineskipfac, parskipfac, stemheight;
 	float gutter, indent, infospace, slurheight, tieheight, notespacingfactor, scale;
 	float staffsep, sysstaffsep, maxstaffsep, maxsysstaffsep, stretchlast;
+	float noteheadscale;
+	float uniformbeammelody[2], uniformbeamgracing[2]; /* height, thickness */
 	float staffscale;			// (treated in parse.c)
 	int abc2pscompat, alignbars, aligncomposer, autoclef;
 	int barsperstaff, breakoneoln, bstemdown, cancelkey, capo;
@@ -544,7 +548,7 @@ struct FORMAT { 		/* struct for page layout */
 	int setdefl, shiftunison, splittune, squarebreve;
 	int staffnonote, straightflags, stretchstaff;
 	int textoption, titlecaps, titleleft, titletrim;
-	int timewarn, transpose, tuplets;
+	int timewarn, transpose, tuplets, uniformbeams;
 	char *bgcolor, *dateformat, *header, *footer, *header2, *footer2, *titleformat;
 	char *musicfont;
 	struct FONTSPEC font_tb[FONT_MAX];

@@ -169,6 +169,8 @@ List of the options
 
    This corresponds to the ``%%flatbeams`` formatting parameter.
 
+   See also ``%%uniformbeams`` in `Uniform beams`_.
+
 -G, +G
    Omit slurs on grace notes.
 
@@ -639,6 +641,54 @@ Microtone pitches
    is built-in support for quarter-tone accidentals (1/2 and
    3/2 sharps and flats); for other values, rendering functions
    must be defined using ``%%postscript``.
+
+_`Uniform beams`
+   ``%%uniformbeams 1`` draws flat beams that are all at the same
+   height, whatever the notes, as in much printed pipe music.
+   It applies to bagpipe tunes only (``K:HP``, ``K:Hp`` or the option
+   ``-p``): to beamed melody notes with stems down and beamed grace
+   notes with stems up, when there is one voice on the staff. Other
+   beams of these tunes are just flat. Notes without a beam keep their
+   normal stems.
+
+   Tunes in other keys keep their normal beam heights and slopes, but
+   get the same beam thickness and spacing, so that all the tunes of a
+   book look alike.
+
+   ``%%uniformbeams 0`` goes back to normal beams (or to flat beams with
+   ``%%flatbeams 1``).
+
+   Two other parameters set the height and the thickness of the beams::
+
+     %%uniformbeammelody <height> [<thickness>]     (default: 2 2)
+     %%uniformbeamgracing <height> [<thickness>]    (default: 3.9 1.2)
+
+   They do nothing until uniform beams are on. So a format file may
+   define the look once, and each tune may just turn it on or off.
+
+   A height is the distance from the staff to the outer edge of the
+   beam, in staff spaces: below the bottom line for the melody, above the
+   top line for the grace notes (3.9 is level with the top of a single
+   high A grace note). A beam moves further out only if it would run
+   into a note head.
+
+   A thickness is in points before scaling (a staff space is 6, a
+   melody stem 0.7, a grace note stem 0.6). It must be less than 5 for
+   the melody and 3.5 for the grace notes. Without uniform beams, these
+   are 3.2 and 1.8. The white gap between the beams of 16th notes and
+   shorter does not depend on the thickness, so thinner beams are closer
+   together.
+
+Note head size
+   ``%%noteheadscale <scale>`` changes the size of the note heads, in all
+   keys. The normal heads (1, the default) are a bit higher than a staff
+   space; 0.92 makes them fit exactly. With any other value than 1, the
+   half and whole note heads also get the height of the filled heads.
+   Grace notes, square breves, percussion heads and custom heads do not
+   change.
+
+   The 0.92 figure is for the built-in heads only. The heads of an SMuFL
+   font (``%%musicfont``) already fit a staff space, so use 1 with them.
 
 EPS inclusion
    EPS files may be included inside tunes using the

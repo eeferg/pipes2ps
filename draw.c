@@ -76,6 +76,24 @@ static float rnd6(float y)
 	return iy - y;
 }
 
+/* -- get the thickness of a beam -- */
+static float beam_depth(int grace)
+{
+	if (cfmt.uniformbeams)
+		return grace ? cfmt.uniformbeamgracing[1]
+				: cfmt.uniformbeammelody[1];
+	return grace ? GBEAM_DEPTH : BEAM_DEPTH;
+}
+
+/* -- get the distance between the beams of 16th notes and shorter -- */
+/* (the white gap is the same whatever the thickness) */
+static float beam_shift(int grace)
+{
+	if (grace)
+		return GBEAM_SHIFT - GBEAM_DEPTH + beam_depth(grace);
+	return BEAM_SHIFT - BEAM_DEPTH + beam_depth(grace);
+}
+
 /* -- compute the best vertical offset for the beams -- */
 static float b_pos(int grace,
 		   int stem,
@@ -85,8 +103,8 @@ static float b_pos(int grace,
 	float d1, d2, shift, depth;
 	float top, bot;
 
-	shift = !grace ? BEAM_SHIFT : 3.5;
-	depth = !grace ? BEAM_DEPTH : 1.8;
+	shift = beam_shift(grace);
+	depth = beam_depth(grace);
 	if (stem > 0) {
 		bot = b - (flags - 1) * shift - depth;
 		if (bot > 26)
@@ -126,6 +144,65 @@ static struct SYMBOL *sym_dup(struct SYMBOL *s_orig)
 	return s;
 }
 
+#define HEAD_H 3		/* half height of a note head */
+#define GHEAD_H 2		/* half height of a grace note head */
+
+/* -- check if uniform beams: only in bagpipe tunes -- */
+static int is_uniform(struct SYMBOL *s)
+{
+	int instr = voice_tb[s->voice].key.instr;
+
+	return cfmt.uniformbeams
+		&& (instr == K_HP || instr == K_Hp || pipeformat);
+}
+
+/* -- get the height of a uniform beam (%%uniformbeams) -- */
+/* The outer edge of all the beams is at a fixed distance from the staff:
+ * above it for the grace notes with stems up, below it for the melody notes
+ * with stems down. The other beams are not concerned (return 0).
+ * The beam moves away from the staff only when it would run into a note head. */
+static int uniform_beam(struct SYMBOL *s1,
+			struct SYMBOL *s2,
+			float *p_y)
+{
+	struct SYMBOL *s;
+	float y, lim;
+
+	if (!is_uniform(s1)
+	 || s1->multi != 0)			/* one voice per staff */
+		return 0;
+	if (s1->flags & ABC_F_GRACE) {
+		if (s1->stem <= 0)
+			return 0;
+		y = staff_tb[s1->staff].topbar + 6 * cfmt.uniformbeamgracing[0];
+	} else {
+		if (s1->stem >= 0)
+			return 0;
+		y = staff_tb[s1->staff].botbar - 6 * cfmt.uniformbeammelody[0];
+	}
+	for (s = s1; ; s = s->next) {
+		if (s->abc_type == ABC_T_NOTE) {
+			if (s1->flags & ABC_F_GRACE) {
+				lim = 3 * (s->pits[s->nhd] - 18) + GHEAD_H
+					+ beam_depth(1)
+					+ beam_shift(1) * (s->nflags - 1);
+				if (y < lim)
+					y = lim;
+			} else {
+				lim = 3 * (s->pits[0] - 18) - HEAD_H
+					- beam_depth(0)
+					- beam_shift(0) * (s->nflags - 1);
+				if (y > lim)
+					y = lim;
+			}
+		}
+		if (s == s2)
+			break;
+	}
+	*p_y = y;
+	return 1;
+}
+
 /* -- calculate a beam -- */
 /* (the staves may be defined or not) */
 static int calculate_beam(struct BEAM *bm,
@@ -134,7 +211,7 @@ static int calculate_beam(struct BEAM *bm,
 	struct SYMBOL *s, *s2;
 	int notes, nflags, staff, voice, two_staves, two_dir, visible = 0;
 	float x, y, ys, a, b, max_stem_err;
-	float sx, sy, sxx, sxy, syy, a0, stem_xoff, scale;
+	float sx, sy, sxx, sxy, syy, a0, stem_xoff, scale, y_uniform;
 	static float min_tb[2][6] = {
 		{STEM_MIN, STEM_MIN,
 			STEM_MIN2, STEM_MIN3, STEM_MIN4, STEM_MIN4},
@@ -307,7 +384,7 @@ if (s1->xs == s2->xs)
 	if ( cfmt.flatbeamgracing && s1->flags & ABC_F_GRACE)
 		a = 0;
 
-	if (cfmt.flatbeams) {
+	if (cfmt.flatbeams || is_uniform(s1)) {
 //		if (!(s1->flags & ABC_F_GRACE))
 //			b = -11 + staff_tb[staff].y;
 //		else
@@ -315,6 +392,12 @@ if (s1->xs == s2->xs)
 		a = 0;
 	}
 	b = (sy - a * sx) / notes;	/* recalculate b for new slope */
+
+	/* have all the beams at the same height when asked */
+	if (!two_staves && !two_dir && uniform_beam(s1, s2, &y_uniform)) {
+		b = y_uniform + staff_tb[staff].y;
+		goto adjust;
+	}
 
 /*fixme: have a look again*/
 	/* have room for the symbols in the staff */
@@ -503,6 +586,7 @@ if (s1->xs == s2->xs)
 		b += b_pos(s1->flags & ABC_F_GRACE, s1->stem, nflags,
 				b - staff_tb[staff].y);
 
+adjust:
 	/* adjust final stems and rests under beam */
 	for (s = s1; ; s = s->next) {
 		float dy;
@@ -596,7 +680,10 @@ static void draw_beam(float x1,
 	x2 -= x1;
 	dy2 = bm->a * x2;
 
-	putf(h);
+	if (cfmt.uniformbeams)
+		a2b("%.2f ", h);		/* (thin beams need the precision) */
+	else
+		putf(h);
 	putx(x2);
 	putf(dy2);
 	putxy(x1, y1);
@@ -617,15 +704,15 @@ static void draw_beams(struct BEAM *bm)
 //	set_scale(s1);
 	s2 = bm->s2;
 	if (!(s1->flags & ABC_F_GRACE)) {
-		bshift = BEAM_SHIFT;
+		bshift = beam_shift(0);
 		bstub = BEAM_STUB;
 		shift = .34;		/* (half width of the stem) */
-		bh = BEAM_DEPTH;
+		bh = beam_depth(0);
 	} else {
-		bshift = 3.5;
+		bshift = beam_shift(1);
 		bstub = 3.2;
 		shift = .29;
-		bh = 1.8;
+		bh = beam_depth(1);
 	}
 
 /*fixme: quick hack for stubs at end of beam and different stem directions*/
@@ -1583,6 +1670,37 @@ static void setdoty(struct SYMBOL *s,
 	}
 }
 
+/* -- draw a note head with %%noteheadscale -- */
+/* All the heads get the height of the scaled full head.
+ * The side of the head on the stem does not move, so the stems, beams..
+ * stay as they are.
+ * x and y are on the PostScript stack */
+static void draw_scaled_head(struct SYMBOL *s,
+			     int m,
+			     const char *p)
+{
+	float sx, sy, dx;
+
+	sx = sy = cfmt.noteheadscale;
+	dx = 0;
+	if (!cfmt.musicfont) {			/* heights of the built-in heads */
+		if (*p == 'H' && p[1] == 'd')
+			sy *= 6.5 / 6.95;	/* half */
+		else if (*p == 'H')
+			sx = sy *= 6.5 / 6.;	/* whole, breve */
+	}
+	if (p[1] == 'd') {			/* if stem */
+		int master = s->stem > 0 ? 0 : s->nhd;
+
+		dx = s->stem > 0 ? STEM_XOFF : -STEM_XOFF;
+		if (s->u.note.notes[m].shhd != s->u.note.notes[master].shhd)
+			dx = -dx;		/* other side of the stem */
+		dx *= (1 - sx) / sx;
+	}
+	a2b("gsave 2 copy T %.3f %.3f scale %.2f 0 %s grestore xydef",
+		sx, sy, dx, p);
+}
+
 /* -- draw m-th head with accidentals and dots -- */
 /* (the staves are defined) */
 static void draw_basic_note(float x,
@@ -1685,7 +1803,13 @@ static void draw_basic_note(float x,
 		old_color = cur_color;
 		set_color(note->color);
 	}
-	a2b("%s", p);
+	if (cfmt.noteheadscale != 1
+	 && (strcmp(p, "hd") == 0 || strcmp(p, "Hd") == 0
+	  || strcmp(p, "HD") == 0 || strcmp(p, "HDD") == 0)
+	 && !note->head)
+		draw_scaled_head(s, m, p);
+	else
+		a2b("%s", p);
 
 	/* draw the dots */
 /*fixme: to see for grace notes*/

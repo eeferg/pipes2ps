@@ -100,6 +100,7 @@ static struct format {
 	{"measurenb", &cfmt.measurenb, FORMAT_I, 0},
 	{"musicfont", &cfmt.musicfont, FORMAT_S, 1},
 	{"musicspace", &cfmt.musicspace, FORMAT_U, 0},
+	{"noteheadscale", &cfmt.noteheadscale, FORMAT_R, 0},
 	{"notespacingfactor", &cfmt.notespacingfactor, FORMAT_R, 1},
 	{"oneperpage", &cfmt.oneperpage, FORMAT_B, 0},
 	{"pageheight", &cfmt.pageheight, FORMAT_U, 1},
@@ -150,6 +151,9 @@ static struct format {
 	{"topmargin", &cfmt.topmargin, FORMAT_U, 1},
 	{"topspace", &cfmt.topspace, FORMAT_U, 0},
 	{"tuplets", &cfmt.tuplets, FORMAT_I, 3},
+	{"uniformbeamgracing", cfmt.uniformbeamgracing, FORMAT_R, 4},
+	{"uniformbeammelody", cfmt.uniformbeammelody, FORMAT_R, 4},
+	{"uniformbeams", &cfmt.uniformbeams, FORMAT_B, 0},
 	{"vocalfont", &cfmt.font_tb[VOCALFONT], FORMAT_F, 0},
 	{"vocalspace", &cfmt.vocalspace, FORMAT_U, 0},
 	{"voicefont", &cfmt.font_tb[VOICEFONT], FORMAT_F, 0},
@@ -413,8 +417,14 @@ void set_format(void)
 	f->staffnonote = 1;
 	f->titletrim = 1;
 	f->aligncomposer = A_RIGHT;
+	f->noteheadscale = 1;
 	f->notespacingfactor = 1.414;
 	f->stemheight = STEM;
+	f->uniformbeammelody[0] = 2;	/* in staff spaces below the staff */
+	f->uniformbeammelody[1] = 2;	/* thickness in points */
+	f->uniformbeamgracing[1] = 1.2;
+	f->uniformbeamgracing[0] = 3.9;	/* in staff spaces above the staff
+					 * (top of a single high A grace note) */
 #ifndef WIN32
 	f->dateformat = strdup("%b %e, %Y %H:%M");
 #else
@@ -566,7 +576,11 @@ static char *yn[2] = {"no","yes"};
 			}
 			break;
 		case FORMAT_R:
-			printf("%.2f\n", *((float *) fd->v));
+			if (fd->subtype == 4)		/* uniformbeamxxx */
+				printf("%.2f %.2f\n", ((float *) fd->v)[0],
+						((float *) fd->v)[1]);
+			else
+				printf("%.2f\n", *((float *) fd->v));
 			break;
 		case FORMAT_F: {
 			struct FONTSPEC *s;
@@ -1327,6 +1341,25 @@ void interpret_fmt_line(char *w,		/* keyword */
 			if (f < 0.5 || f > 1)
 				goto bad;
 			break;
+		case 4: {			/* uniformbeamxxx height [thickness] */
+			float v2, max;
+
+			if (f <= 0)
+				goto bad;
+			while (isspace((unsigned char) *q))
+				q++;
+			if (*q == '\0')
+				break;		/* keep the thickness */
+			v2 = strtod(q, &q);
+			while (isspace((unsigned char) *q))
+				q++;
+			max = fd->v == cfmt.uniformbeamgracing ?
+					GBEAM_SHIFT : BEAM_SHIFT;
+			if (*q != '\0' || v2 <= 0 || v2 >= max)
+				goto bad;
+			((float *) fd->v)[1] = v2;
+			break;
+		    }
 		}
 		*((float *) fd->v) = f;
 		break;
