@@ -123,6 +123,14 @@ music, if a newer version misbehaves.
    - Heads scale about their stem side, so stems and beams don't move.
      Gracenotes are not affected.
 
+10. **Short note of a dotted pair next to a tuplet** (2026-12-20;
+   `draw.c` `dotted_pair_stub`).
+   - In `A>B(3c/d/e/` (`L:1/8`) the extra beam of the `B` is now a stub
+     pointing back to the dotted `A`. It used to be joined to the triplet,
+     which was hard to read. The same goes for `(3c/d/e/d<f`.
+   - Applies to every key, with or without gracenotes in between. Only
+     tuplets: `A>Bc/d/` is unchanged. `!beambr1!` and `!beambr2!` still win.
+
 ## Work in progress
 
 - **Chords for accompanying instruments:** branch
