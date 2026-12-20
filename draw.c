@@ -690,6 +690,54 @@ static void draw_beam(float x1,
 	a2b("bm\n");
 }
 
+/* -- check if a note is in a tuplet -- */
+/* (draw_tuplet() may clear the flag of the first note, so look for
+ *  the tuplet itself also) */
+static int in_tuplet(struct SYMBOL *s)
+{
+	struct SYMBOL *g;
+
+	if (s->sflags & S_IN_TUPLET)
+		return 1;
+	for (g = s->extra; g; g = g->next) {
+		if (g->type == TUPLET)
+			return 1;
+	}
+	return 0;
+}
+
+/* -- short note of a dotted pair next to a tuplet in the same beam -- */
+/* The beam 'i' of the short note must be a stub towards the dotted note
+ * instead of being joined to the tuplet.
+ * return -1: stub on the left (a>g(3agf), 1: on the right ((3agfg<a), 0: none */
+static int dotted_pair_stub(struct SYMBOL *s,
+			    struct SYMBOL *s1,	/* start / end of the beam */
+			    struct SYMBOL *s2,
+			    int i)		/* beam number */
+{
+	struct SYMBOL *p, *n;
+
+	if (s == s1 || s == s2
+	 || (s->flags & ABC_F_GRACE)
+	 || s->abc_type != ABC_T_NOTE
+	 || s->nflags < i
+	 || in_tuplet(s))
+		return 0;
+	p = s->prev;
+	while (p != s1 && p->type != NOTEREST)	/* skip the grace notes */
+		p = p->prev;
+	n = s->next;
+	while (n != s2 && n->type != NOTEREST)
+		n = n->next;
+	if (p->abc_type != ABC_T_NOTE || n->abc_type != ABC_T_NOTE)
+		return 0;
+	if (p->dots && p->nflags < i && !in_tuplet(p) && in_tuplet(n))
+		return -1;
+	if (n->dots && n->nflags < i && !in_tuplet(n) && in_tuplet(p))
+		return 1;
+	return 0;
+}
+
 /* -- draw the beams for one word -- */
 /* (the staves are defined) */
 static void draw_beams(struct BEAM *bm)
@@ -798,6 +846,9 @@ static void draw_beams(struct BEAM *bm)
 				if ((s->next->sflags & S_BEAM_BR1)
 				 || ((s->next->sflags & S_BEAM_BR2) && i > 2))
 					break;
+				if (dotted_pair_stub(s, s1, s2, i) < 0
+				 || dotted_pair_stub(s->next, s1, s2, i) > 0)
+					break;
 				s = s->next;
 			}
 			k2 = s;
@@ -813,6 +864,8 @@ static void draw_beams(struct BEAM *bm)
 					|| ((k1->sflags & S_BEAM_BR2)
 					 && i > 2)) {
 					x1 += bstub;
+				} else if (dotted_pair_stub(k1, s1, s2, i)) {
+					x1 += bstub * dotted_pair_stub(k1, s1, s2, i);
 				} else {
 					struct SYMBOL *k;
 
